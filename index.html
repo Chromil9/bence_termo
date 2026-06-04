@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz Termotehnică — Anvelopa clădirii</title>
+  <meta name="description" content="Quiz interactiv tip Quizlet pentru recapitularea completă a noțiunilor de termotehnică din materialul de curs." />
+  <style>
+    :root {
+      --bg: #070914;
+      --bg2: #0c1024;
+      --card: rgba(255,255,255,.09);
+      --card2: rgba(255,255,255,.13);
+      --text: #eef4ff;
+      --muted: #a9b6d8;
+      --line: rgba(255,255,255,.16);
+      --good: #35f3a6;
+      --bad: #ff5d8f;
+      --warn: #ffd166;
+      --cyan: #65e4ff;
+      --violet: #9d7cff;
+      --pink: #ff4ecd;
+      --shadow: 0 24px 80px rgba(0,0,0,.45);
+      --radius: 28px;
+      --radius2: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(101,228,255,.28), transparent 28rem),
+        radial-gradient(circle at 92% 18%, rgba(255,78,205,.24), transparent 30rem),
+        radial-gradient(circle at 50% 92%, rgba(157,124,255,.23), transparent 34rem),
+        linear-gradient(135deg, var(--bg), var(--bg2));
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black, transparent 78%);
+    }
+    .orb {
+      position: fixed;
+      width: 22rem;
+      height: 22rem;
+      border-radius: 50%;
+      filter: blur(28px);
+      opacity: .35;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .orb.one { left: -8rem; top: 12rem; background: #12d6ff; }
+    .orb.two { right: -10rem; bottom: 4rem; background: #ff2bd6; animation-delay: -5s; }
+    @keyframes drift { to { transform: translate3d(2.5rem,-2rem,0) scale(1.08); } }
+    .wrap { width: min(1180px, calc(100% - 34px)); margin: 0 auto; padding: 30px 0 56px; }
+    header { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: stretch; margin-bottom: 24px; }
+    .hero, .panel, .quiz-card {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.07));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius);
+    }
+    .hero { padding: 32px; position: relative; overflow: hidden; }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -12% -30% 35%;
+      height: 14rem;
+      background: linear-gradient(90deg, rgba(101,228,255,.35), rgba(255,78,205,.28));
+      filter: blur(30px);
+      transform: rotate(-8deg);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(101,228,255,.35);
+      background: rgba(101,228,255,.09);
+      color: #c8f7ff;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 6px rgba(53,243,166,.12), 0 0 18px var(--good); }
+    h1 { margin: 20px 0 12px; font-size: clamp(36px, 7vw, 78px); line-height: .92; letter-spacing: -0.07em; }
+    .grad { background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { color: var(--muted); font-size: 18px; line-height: 1.65; max-width: 62ch; margin: 0; position: relative; z-index: 1; }
+    .stats { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; padding: 20px; }
+    .stat { padding: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.08); border-radius: 22px; }
+    .stat b { display: block; font-size: 34px; letter-spacing: -.04em; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .tools { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 20px; }
+    button, select { font: inherit; }
+    .btn {
+      border: 0;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 800;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.17);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: rgba(101,228,255,.55); background: rgba(255,255,255,.15); }
+    .btn.primary { background: linear-gradient(90deg, rgba(101,228,255,.95), rgba(157,124,255,.95), rgba(255,78,205,.9)); color: #07101c; box-shadow: 0 14px 34px rgba(101,228,255,.18); }
+    .btn.ghost { background: transparent; }
+    .select { width: 100%; color: var(--text); background: rgba(10,14,30,.84); border: 1px solid var(--line); border-radius: 16px; padding: 12px; outline: none; }
+    main { display: grid; grid-template-columns: 270px 1fr; gap: 22px; align-items: start; }
+    aside { position: sticky; top: 18px; }
+    .panel { padding: 18px; }
+    .panel h2 { margin: 4px 0 12px; font-size: 16px; color: #dbe6ff; }
+    .chip-list { display: flex; flex-direction: column; gap: 8px; max-height: 58vh; overflow: auto; padding-right: 4px; }
+    .chip {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      border-radius: 15px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: .16s ease;
+    }
+    .chip.active, .chip:hover { color: var(--text); border-color: rgba(101,228,255,.45); background: rgba(101,228,255,.10); }
+    .quiz-card { padding: clamp(20px, 4vw, 34px); overflow: hidden; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+    .tag { display: inline-flex; gap: 8px; align-items: center; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 8px 12px; color: #dfe8ff; background: rgba(255,255,255,.07); font-weight: 800; font-size: 13px; }
+    .progress-wrap { height: 12px; background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: 1; }
+    .progress { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); border-radius: inherit; transition: width .35s ease; }
+    .question { margin: 18px 0 20px; font-size: clamp(24px, 4vw, 42px); line-height: 1.14; letter-spacing: -.035em; }
+    .options { display: grid; gap: 12px; }
+    .option {
+      width: 100%;
+      text-align: left;
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.075);
+      padding: 16px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: center;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+      min-height: 72px;
+    }
+    .option:hover { transform: translateY(-2px); background: rgba(255,255,255,.12); border-color: rgba(101,228,255,.35); }
+    .key {
+      width: 38px; height: 38px; border-radius: 14px;
+      display: grid; place-items: center;
+      color: #07101c; font-weight: 1000;
+      background: linear-gradient(135deg, rgba(101,228,255,.95), rgba(255,255,255,.85));
+      box-shadow: inset 0 -10px 18px rgba(0,0,0,.12);
+    }
+    .option.correct { border-color: rgba(53,243,166,.75); background: rgba(53,243,166,.15); }
+    .option.correct .key { background: var(--good); }
+    .option.wrong { border-color: rgba(255,93,143,.75); background: rgba(255,93,143,.15); }
+    .option.wrong .key { background: var(--bad); color: #fff; }
+    .option.disabled { cursor: default; }
+    .feedback {
+      margin-top: 18px;
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      display: none;
+    }
+    .feedback.show { display: block; animation: pop .22s ease; }
+    @keyframes pop { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .feedback .result { font-size: 19px; font-weight: 1000; margin-bottom: 8px; }
+    .feedback .result.good { color: var(--good); }
+    .feedback .result.bad { color: var(--bad); }
+    .feedback p { margin: 0; color: #d4ddf6; line-height: 1.55; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+    .mini { color: var(--muted); font-size: 13px; }
+    .kbd { border: 1px solid var(--line); background: rgba(255,255,255,.08); border-bottom-width: 3px; border-radius: 8px; padding: 2px 7px; color: #e9f1ff; font-weight: 800; }
+    .finish { display: none; text-align: center; padding: 28px 10px; }
+    .finish.show { display: block; }
+    .score-ring { margin: 0 auto 20px; width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--good) var(--pct), rgba(255,255,255,.10) 0); box-shadow: 0 0 50px rgba(53,243,166,.15); }
+    .score-ring div { width: 132px; height: 132px; border-radius: 50%; background: #0b1023; display: grid; place-items: center; border: 1px solid var(--line); }
+    .score-ring strong { font-size: 38px; }
+    .review { margin-top: 20px; text-align: left; display: grid; gap: 12px; }
+    .review-item { padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.06); }
+    .review-item b { display: block; margin-bottom: 6px; }
+    .review-item span { color: var(--muted); }
+    footer { margin-top: 28px; color: var(--muted); text-align: center; font-size: 13px; }
+    .hidden { display: none !important; }
+    @media (max-width: 860px) {
+      header, main { grid-template-columns: 1fr; }
+      aside { position: static; }
+      .chip-list { max-height: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .topbar { flex-direction: column; align-items: stretch; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 22px, 1180px); padding-top: 14px; }
+      .hero { padding: 22px; }
+      .stats { grid-template-columns: 1fr; }
+      .option { grid-template-columns: 34px 1fr; padding: 14px; }
+      .key { width: 32px; height: 32px; border-radius: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <div class="wrap">
+    <header>
+      <section class="hero">
+        <div class="eyebrow"><span class="pulse"></span> Quiz interactiv pentru examen</div>
+        <h1>Termotehnică <span class="grad">Master Quiz</span></h1>
+        <p class="lead">Întrebări tip grilă cu 4 variante și un singur răspuns corect, construite pentru recapitularea completă a materialului: anvelopa clădirii, umiditate, câmpuri termice, conducție, convecție, radiație, fluxuri și ecuații diferențiale.</p>
+      </section>
+      <section class="panel">
+        <div class="stats">
+          <div class="stat"><b id="totalQ">118</b><span>întrebări</span></div>
+          <div class="stat"><b id="scoreNow">0</b><span>răspunsuri corecte</span></div>
+          <div class="stat"><b id="streakNow">0</b><span>serie corectă</span></div>
+          <div class="stat"><b id="percentNow">0%</b><span>progres</span></div>
+        </div>
+        <div class="tools">
+          <button class="btn primary" id="shuffleBtn">Amestecă întrebările</button>
+          <button class="btn" id="resetBtn">Reîncepe</button>
+          <select class="select" id="modeSelect" aria-label="Mod de învățare">
+            <option value="all">Toate întrebările</option>
+            <option value="wrong">Doar greșelile mele</option>
+          </select>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <aside class="panel">
+        <h2>Categorii</h2>
+        <div class="chip-list" id="cats"></div>
+      </aside>
+
+      <section class="quiz-card" id="quizCard">
+        <div id="quizView">
+          <div class="topbar">
+            <span class="tag" id="counter">Întrebarea 1 / 118</span>
+            <div class="progress-wrap" aria-label="Progres"><div class="progress" id="progress"></div></div>
+            <span class="tag" id="pageTag">pag. —</span>
+          </div>
+          <div class="tag" id="catTag">Categorie</div>
+          <h2 class="question" id="questionText">Se încarcă...</h2>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback">
+            <div class="result" id="resultText"></div>
+            <p id="explanation"></p>
+          </div>
+          <div class="actions">
+            <div class="mini">Taste rapide: <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> pentru variante, <span class="kbd">Enter</span> pentru următoarea.</div>
+            <div>
+              <button class="btn ghost" id="skipBtn">Sari peste</button>
+              <button class="btn primary" id="nextBtn">Următoarea</button>
+            </div>
+          </div>
+        </div>
+        <div class="finish" id="finishView">
+          <div class="score-ring" id="scoreRing" style="--pct: 0%"><div><strong id="finalPct">0%</strong></div></div>
+          <h2 id="finishTitle">Rezultat</h2>
+          <p class="lead" id="finishText" style="margin:auto"></p>
+          <div class="actions" style="justify-content:center">
+            <button class="btn primary" id="reviewWrongBtn">Repetă greșelile</button>
+            <button class="btn" id="restartAllBtn">Reia tot quizul</button>
+          </div>
+          <div class="review" id="reviewList"></div>
+        </div>
+      </section>
+    </main>
+    <footer>Creat pentru GitHub Pages. Fișier unic: HTML + CSS + JavaScript, fără librării externe.</footer>
+  </div>
+
+  <script>
+    const QUESTIONS = [{"cat": "Introducere și anvelopa clădirii", "q": "Ce studiază termotehnica în contextul construcțiilor?", "options": ["Doar calculul rezistenței mecanice a pereților", "Fenomenele de transfer de energie și de masă prin elementele anvelopei clădirii", "Numai instalațiile electrice și sanitare", "Exclusiv dimensionarea fundațiilor"], "answer": 1, "exp": "Termotehnica urmărește transferul de energie, adică transferul de căldură, și transferul de masă, adică difuzia vaporilor de apă prin elementele anvelopei.", "page": "1"}, {"cat": "Introducere și anvelopa clădirii", "q": "În notițe, prin fenomenul de transfer de energie se înțelege în principal:", "options": ["transferul de căldură", "transferul de sarcină electrică", "transferul de eforturi mecanice", "transferul de lumină vizibilă"], "answer": 0, "exp": "Transferul de energie este tratat ca transfer de căldură.", "page": "1"}, {"cat": "Introducere și anvelopa clădirii", "q": "Prin transfer de masă, în termotehnica clădirilor, se studiază în special:", "options": ["migrarea particulelor solide prin beton", "difuzia vaporilor de apă prin elementele anvelopei", "circulația curentului electric prin armături", "dilatarea liniară a materialelor"], "answer": 1, "exp": "Transferul de masă se referă la fenomenul de difuzie a vaporilor de apă prin elementele anvelopei clădirii.", "page": "1"}, {"cat": "Introducere și anvelopa clădirii", "q": "Care sunt cele trei moduri fundamentale de transfer de căldură?", "options": ["evaporare, topire, solidificare", "conducție, convecție, radiație", "presiune, umiditate, temperatură", "absorție, reflexie, transmitanță"], "answer": 1, "exp": "Modurile de transfer termic menționate sunt conducția, convecția și radiația.", "page": "1, 8"}, {"cat": "Introducere și anvelopa clădirii", "q": "Care dintre următoarele este un element al anvelopei clădirii?", "options": ["perete vertical exterior", "mobilierul interior", "instalația audio", "tencuiala decorativă ca obiect separat de perete"], "answer": 0, "exp": "Elementele anvelopei includ pereți exteriori, planșee, acoperișuri, placa pe sol și elemente vitrate.", "page": "1"}, {"cat": "Introducere și anvelopa clădirii", "q": "Care grup conține doar elemente ale anvelopei clădirii, conform notițelor?", "options": ["pereți exteriori, planșeu terasă, placă pe sol, ferestre", "scări interioare, mobilier, corpuri de iluminat, pardoseli textile", "uși de dulap, tablouri, prize, calorifere", "stâlpi interiori, grinzi interioare, mobilier, perdele"], "answer": 0, "exp": "Anvelopa cuprinde elementele care separă mediul interior de exterior sau de spații mai puțin încălzite, inclusiv elementele vitrate.", "page": "1"}, {"cat": "Introducere și anvelopa clădirii", "q": "Rolul principal al elementelor anvelopei este să separe:", "options": ["doar camerele cu aceeași temperatură", "mediul interior de mediul exterior sau de medii mai puțin încălzite", "fundația de terenul de fundare", "doar sistemul electric de cel sanitar"], "answer": 1, "exp": "Elementele anvelopei delimitează spațiile încălzite față de exterior sau față de spații neîncălzite/mai puțin încălzite.", "page": "1"}, {"cat": "Introducere și anvelopa clădirii", "q": "Termotehnica de clădiri urmărește, printre altele:", "options": ["asigurarea confortului interior cu costuri minime și evitarea condensului și a mucegaiului", "mărirea necontrolată a pierderilor de căldură", "eliminarea completă a ventilației", "înlocuirea calculelor de rezistență mecanică"], "answer": 0, "exp": "În notițe apare ideea de confort interior cu costuri minime, evitând condensul și mucegaiul.", "page": "1"}, {"cat": "Aer, radiație solară și efecte", "q": "Care este viteza uzuală a aerului interior în condiții standard, conform notițelor?", "options": ["0,1–0,2 m/s", "1–2 m/s", "4–5 m/s", "10–12 m/s"], "answer": 0, "exp": "Pentru aerul interior, notițele indică 0,1–0,2 m/s în condiții standard.", "page": "2, 4"}, {"cat": "Aer, radiație solară și efecte", "q": "Ce valoare este indicată pentru viteza aerului interior în cazul ventilării mecanice?", "options": ["0,05 m/s", "0,5 m/s", "5 m/s", "15 m/s"], "answer": 1, "exp": "La ventilare mecanică apare valoarea de aproximativ 0,5 m/s.", "page": "2"}, {"cat": "Aer, radiație solară și efecte", "q": "Viteza aerului exterior notată ve este dată în notițe ca fiind aproximativ:", "options": ["0,1–0,2 m/s", "0,5 m/s", "4–5 m/s", "25–30 m/s"], "answer": 2, "exp": "Pentru aerul exterior, notițele folosesc 4–5 m/s.", "page": "2"}, {"cat": "Aer, radiație solară și efecte", "q": "Ce se întâmplă, în general, când viteza aerului exterior crește?", "options": ["Schimburile superficiale de căldură la suprafața elementelor se intensifică", "Schimburile de căldură devin nule", "Conductivitatea tuturor materialelor devine zero", "Temperatura interioară nu mai contează"], "answer": 0, "exp": "Vântul intensifică schimbul superficial de căldură la suprafața elementelor de construcție.", "page": "2"}, {"cat": "Aer, radiație solară și efecte", "q": "Intensitatea radiației solare I se exprimă în:", "options": ["W/m²", "kg/m³", "m²K/W", "Pa·s"], "answer": 0, "exp": "Intensitatea radiației solare este o densitate de putere pe suprafață, exprimată în W/m².", "page": "2"}, {"cat": "Aer, radiație solară și efecte", "q": "Radiația solară directă apare atunci când:", "options": ["soarele este vizibil pe cer", "razele trec doar prin nori groși", "nu există niciun aport solar", "radiația este emisă numai de pereții interiori"], "answer": 0, "exp": "În notițe, radiația directă este asociată cu situația în care soarele este pe cer.", "page": "2"}, {"cat": "Aer, radiație solară și efecte", "q": "Radiația solară difuză este descrisă ca radiația care:", "options": ["trece prin nori", "apare numai noaptea", "este identică cu conducția termică", "nu are nicio legătură cu clădirea"], "answer": 0, "exp": "Radiația difuză este legată de razele care ajung după trecerea prin nori.", "page": "2"}, {"cat": "Aer, radiație solară și efecte", "q": "Care este un efect benefic al radiației solare asupra clădirilor?", "options": ["poate aduce aporturi solare de căldură utile în calculul necesarului de energie", "degradează întotdeauna materialele de finisaj", "produce obligatoriu condens pe toate suprafețele", "anulează orice nevoie de izolație termică"], "answer": 0, "exp": "Aporturile solare pot reduce necesarul de energie pentru încălzire, dacă sunt corect evaluate.", "page": "2"}, {"cat": "Aer, radiație solară și efecte", "q": "Care este un efect negativ posibil al radiației solare menționat în notițe?", "options": ["degradarea materialelor de finisaj", "creșterea automată a rezistenței termice", "dispariția completă a umidității", "transformarea conductivității în presiune"], "answer": 0, "exp": "Radiația solară poate degrada materiale de finisaj și poate produce supraîncălziri sau neuniformități.", "page": "2–3"}, {"cat": "Aer, radiație solară și efecte", "q": "Aporturile solare de căldură se evaluează în funcție de:", "options": ["localitate, amplasarea clădirii, tipul elementelor și orientarea clădirii", "culoarea pixului folosit în proiect", "doar grosimea geamului, fără orientare", "numai numărul de prize din încăpere"], "answer": 0, "exp": "Notițele indică localitatea, amplasarea, tipul elementelor constructive și orientarea clădirii.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Umiditatea efectivă sau absolută se notează în notițe cu:", "options": ["a sau av", "λ", "Rsi", "τ"], "answer": 0, "exp": "Cantitatea de apă sub formă de vapori este exprimată prin umiditatea efectivă/absolută, notată a sau av.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Umiditatea efectivă nu poate depăși valoarea-limită numită:", "options": ["umiditate de saturație", "gradient termic", "rezistență superficială", "coeficient de cuplaj"], "answer": 0, "exp": "Valoarea maximă a vaporilor ce pot fi reținuți de aer la o temperatură dată este umiditatea de saturație.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Formula corectă pentru umiditatea relativă φ este, în esență:", "options": ["φ = a / as · 100 [%]", "φ = λ · d", "φ = Rsi + R + Rse", "φ = Q / t"], "answer": 0, "exp": "Umiditatea relativă este raportul dintre umiditatea efectivă și umiditatea de saturație, înmulțit cu 100.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Umiditatea relativă interioară φi se poate scrie:", "options": ["φi = ai / asi · 100 [%]", "φi = ae / ase · 100 [%]", "φi = d / λ", "φi = Φ / S"], "answer": 0, "exp": "Pentru interior se folosesc mărimile interioare: ai și asi.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Umiditatea relativă exterioară φe se poate scrie:", "options": ["φe = ae / ase · 100 [%]", "φe = ai / asi · 100 [%]", "φe = A / R", "φe = c · m · Δθ"], "answer": 0, "exp": "Pentru exterior se folosesc mărimile exterioare: ae și ase.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Umiditatea de saturație indică:", "options": ["cantitatea maximă de vapori de apă pe care aerul o poate reține la o temperatură dată", "grosimea stratului termoizolant", "viteza minimă a vântului exterior", "masa specifică a betonului"], "answer": 0, "exp": "as este limita de saturație pentru vaporii de apă din aer.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Dacă temperatura aerului scade, tendința umidității relative este să:", "options": ["crească", "devină negativă", "rămână obligatoriu 0%", "se transforme în conductivitate"], "answer": 0, "exp": "Notițele marchează relația T↓ → umiditate relativă ↑, deoarece aerul rece poate reține mai puțini vapori înainte de saturație.", "page": "3"}, {"cat": "Umiditate, vapori și presiune", "q": "Presiunea totală a aerului umed se poate scrie ca:", "options": ["pa = paer uscat + pvapori de apă", "pa = λ / d", "pa = Φ · S", "pa = Rsi · Rse"], "answer": 0, "exp": "Presiunea aerului umed este suma presiunii aerului uscat și a presiunii parțiale a vaporilor de apă.", "page": "5"}, {"cat": "Umiditate, vapori și presiune", "q": "Între temperatura mediului și presiunea de saturație există, conform notițelor:", "options": ["o legătură biunivocă: unei temperaturi îi corespunde o presiune de saturație", "o legătură arbitrară, fără regulă", "doar o relație cu grosimea peretelui", "nicio legătură"], "answer": 0, "exp": "Pentru fiecare temperatură există o valoare corespunzătoare a presiunii de saturație.", "page": "5"}, {"cat": "Umiditate, vapori și presiune", "q": "Cu cât temperatura aerului crește, aerul poate reține:", "options": ["mai multă apă sub formă de vapori", "mai puțină apă, indiferent de situație", "doar aer uscat, fără vapori", "numai vapori solizi"], "answer": 0, "exp": "Creșterea temperaturii mărește capacitatea aerului de a reține vapori și crește presiunea de saturație.", "page": "5"}, {"cat": "Umiditate, vapori și presiune", "q": "Temperatura de rouă este influențată în notițe de:", "options": ["temperatura aerului interior și umiditatea relativă interioară", "doar culoarea peretelui exterior", "numai grosimea tencuielii", "doar viteza luminii"], "answer": 0, "exp": "Temperatura de rouă depinde de temperatura aerului și de umiditatea relativă.", "page": "5"}, {"cat": "Umiditate, vapori și presiune", "q": "Pentru θi = 20°C și φi = 60%, notițele dau temperatura de rouă aproximativ:", "options": ["12°C", "0°C", "20°C", "38°C"], "answer": 0, "exp": "Exemplul din notițe indică θrouă ≈ 12°C pentru 20°C și 60% umiditate relativă.", "page": "5"}, {"cat": "Umiditate, vapori și presiune", "q": "Riscul de condens pe o suprafață apare când temperatura suprafeței interioare este:", "options": ["mai mică decât temperatura de rouă", "mult mai mare decât temperatura de confort", "egală cu viteza aerului", "exprimată în Pa"], "answer": 0, "exp": "Dacă θsi < θrouă, vaporii pot condensa pe suprafață.", "page": "5"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Un câmp de temperatură spațial 3D reprezintă:", "options": ["mulțimea punctelor din spațiu cu temperaturi diferite", "doar o linie cu aceeași temperatură", "numai temperatura unui singur punct", "un raport între presiuni"], "answer": 0, "exp": "Câmpul spațial descrie distribuția temperaturii în spațiu, în funcție de x, y și z.", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Un câmp de temperatură plan 2D descrie:", "options": ["mulțimea punctelor cu temperaturi diferite dintr-un plan", "distribuția temperaturii doar în timp, fără spațiu", "o singură valoare constantă în toată clădirea", "viteza aerului exterior"], "answer": 0, "exp": "Câmpul plan depinde de două coordonate spațiale.", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Un câmp unidirecțional de temperatură se referă la variația temperaturii:", "options": ["de-a lungul unei axe", "în toate direcțiile și în toate timpurile simultan", "doar în funcție de umiditate", "numai în funcție de presiunea atmosferică"], "answer": 0, "exp": "Câmpul 1D se descrie pe o singură axă, de exemplu T(x).", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Un câmp nestaționar de temperatură este acela în care temperatura:", "options": ["depinde de timp", "nu depinde niciodată de timp", "este obligatoriu zero", "este exprimată doar în Pa"], "answer": 0, "exp": "Pentru câmpurile nestaționare, temperatura se scrie cu variabila timp: T(x,y,z,t), T(x,y,t) sau T(x,t).", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Un câmp staționar de temperatură este acela în care temperatura:", "options": ["nu se modifică în timp", "depinde obligatoriu de timp", "este întotdeauna identică în tot spațiul", "nu poate avea gradient"], "answer": 0, "exp": "Regimul staționar înseamnă că distribuția temperaturii rămâne neschimbată în timp.", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "În calculele de proiectare termotehnică, notițele menționează frecvent folosirea regimului:", "options": ["staționar", "mecanic oscilant", "electric alternativ", "chimic reactiv"], "answer": 0, "exp": "Deși în realitate câmpurile sunt adesea nestaționare, pentru temperaturi de proiectare se folosesc regimuri staționare.", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "O izotermă este:", "options": ["locul geometric al punctelor cu aceeași temperatură", "linia pe care presiunea este minimă", "un coeficient de convecție", "o mărime exprimată în kg"], "answer": 0, "exp": "Izotermele unesc puncte cu aceeași temperatură.", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Suprafețele izoterme staționare:", "options": ["nu își schimbă forma în timp", "se intersectează mereu", "au întotdeauna temperaturi diferite pe aceeași suprafață", "există doar în lichide"], "answer": 0, "exp": "În regim staționar, forma suprafețelor izoterme rămâne neschimbată.", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Conform notițelor, suprafețele izoterme staționare:", "options": ["nu se ating niciodată", "se suprapun întotdeauna", "se transformă în presiuni de saturație", "sunt identice cu pereții exteriori"], "answer": 0, "exp": "Două suprafețe izoterme diferite nu se intersectează, deoarece același punct nu poate avea simultan două temperaturi diferite.", "page": "4"}, {"cat": "Câmpuri de temperatură și izoterme", "q": "Prin secționarea suprafețelor izoterme se obțin:", "options": ["curbe izoterme", "coeficienți de reducere", "presiuni de rouă", "valori ale masei specifice"], "answer": 0, "exp": "Intersecția unei suprafețe izoterme cu un plan dă o curbă izotermă.", "page": "4"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Diferența de temperatură se poate scrie în grade Celsius ca:", "options": ["Δθ = θi − θe", "Δθ = θi · θe", "Δθ = θe / θi", "Δθ = R / A"], "answer": 0, "exp": "Diferența între temperatura interioară și cea exterioară se calculează prin scădere.", "page": "6–7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Diferența de temperatură în Kelvin se scrie:", "options": ["ΔT = Ti − Te", "ΔT = Ti + Te", "ΔT = Ti / Te", "ΔT = λ · d"], "answer": 0, "exp": "Pentru temperaturi absolute, diferența se calculează la fel: ΔT = Ti − Te.", "page": "6–7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Pierderea de căldură dintr-o clădire se determină pentru elementele anvelopei aflate în contact cu:", "options": ["mediul exterior sau spații adiacente mai reci", "doar mobilierul interior", "numai instalațiile electrice", "doar spațiile cu exact aceeași temperatură"], "answer": 0, "exp": "Elementele în contact cu exteriorul sau cu încăperi mai reci influențează pierderea de căldură.", "page": "6"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Coeficientul de corecție a temperaturii τ se definește prin:", "options": ["τ = Δθx-y / Δθi-e", "τ = λ / d", "τ = Q / t", "τ = Φ / S"], "answer": 0, "exp": "τ raportează diferența de temperatură pentru cazul analizat la diferența interior-exterior de referință.", "page": "6"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "În formula Δθx-y = θx − θy, θx reprezintă de obicei:", "options": ["temperatura încăperii analizate", "conductivitatea materialului", "presiunea vaporilor", "densitatea de flux"], "answer": 0, "exp": "θx este temperatura încăperii, iar θy poate fi temperatura exterioară sau a unei încăperi adiacente.", "page": "6"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Pentru o încăpere la 20°C și exterior la −18°C, diferența de temperatură este:", "options": ["38°C", "2°C", "−38°C", "20°C"], "answer": 0, "exp": "Δθ = 20 − (−18) = 38°C.", "page": "6"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Temperatura este definită ca parametru de stare care măsoară:", "options": ["starea de agitație a materiei", "grosimea materialului", "presiunea vântului", "aria anvelopei"], "answer": 0, "exp": "Notițele definesc temperatura prin starea de agitație a materiei.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Relația dintre Kelvin și grade Celsius este:", "options": ["K = °C + 273,15", "K = °C − 273,15", "K = 9/5 · °C + 32", "K = °C / 100"], "answer": 0, "exp": "Temperatura absolută în Kelvin se obține adăugând 273,15 la temperatura în °C.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Relația de conversie către grade Fahrenheit prezentată în notițe este:", "options": ["F = 9/5 · C + 32", "F = C + 273,15", "F = C − 32", "F = C / 273,15"], "answer": 0, "exp": "Formula standard pentru Fahrenheit este F = (9/5)C + 32.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Zero absolut corespunde aproximativ valorii:", "options": ["−273,15°C", "0°C", "100°C", "273,15°C"], "answer": 0, "exp": "−273,15°C este 0 K, numit zero absolut.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Pentru diferențe de temperatură, o diferență de 40°C este egală cu:", "options": ["40 K", "313,15 K", "−40 K", "0 K"], "answer": 0, "exp": "Diferențele de temperatură au aceeași valoare numerică în °C și K.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Temperatura medie interioară θi este notată în material ca medie între:", "options": ["temperatura aerului și temperatura radiantă", "presiunea uscată și presiunea vaporilor", "conductivitate și grosime", "aria și rezistența termică"], "answer": 0, "exp": "θi = (temperatura aerului + temperatura radiantă) / 2.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "În zona climatică de iarnă III, pentru Cluj, temperatura exterioară de calcul indicată este:", "options": ["−18°C", "−12°C", "−24°C", "+31°C"], "answer": 0, "exp": "Notițele dau pentru zona III, Cluj, valoarea de −18°C.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Temperatura exterioară de calcul pentru Miercurea Ciuc în zona de iarnă V este:", "options": ["−24°C", "−12°C", "−15°C", "+25°C"], "answer": 0, "exp": "Pentru zona V de iarnă, Miercurea Ciuc, notițele indică −24°C.", "page": "7"}, {"cat": "Temperaturi de calcul și coeficienți", "q": "Pentru vară, notițele indică zone cu temperaturi exterioare de proiectare de:", "options": ["25°C, 28°C și 31°C", "−12°C, −15°C și −18°C", "0°C, 10°C și 20°C", "38°C, 40°C și 42°C"], "answer": 0, "exp": "Vara sunt notate trei zone: 25°C, 28°C și 31°C.", "page": "7"}, {"cat": "Gradient și legea lui Fourier", "q": "Gradientul de temperatură indică:", "options": ["variația temperaturii în spațiu", "cantitatea totală de apă din beton", "raportul dintre presiunea uscată și volum", "numărul de straturi ale peretelui"], "answer": 0, "exp": "Gradientul descrie cât de repede și în ce direcție variază temperatura.", "page": "8"}, {"cat": "Gradient și legea lui Fourier", "q": "Legea lui Fourier pentru densitatea de flux termic se scrie vectorial:", "options": ["q = −λ · grad T", "q = λ + grad T", "q = Rsi + Rse", "q = c · m · Δθ"], "answer": 0, "exp": "Semnul minus arată că fluxul se produce spre temperaturi mai mici, opus creșterii temperaturii.", "page": "8"}, {"cat": "Gradient și legea lui Fourier", "q": "Componenta pe direcția x a legii lui Fourier este:", "options": ["qx = −λ · ∂T/∂x", "qx = λ · x", "qx = R / A", "qx = pv / ps"], "answer": 0, "exp": "Pentru fiecare direcție, densitatea de flux este proporțională cu derivata temperaturii pe acea direcție.", "page": "8, 18"}, {"cat": "Gradient și legea lui Fourier", "q": "Semnul minus din legea lui Fourier semnifică faptul că fluxul termic natural are sensul:", "options": ["de la temperatură mai mare spre temperatură mai mică, opus creșterii temperaturii", "de la rece spre cald fără consum de energie", "numai pe verticală în sus", "numai în sensul creșterii presiunii"], "answer": 0, "exp": "Fluxul de căldură se produce natural de la cald la rece.", "page": "8"}, {"cat": "Conducție termică", "q": "Conducția termică este specifică mai ales:", "options": ["corpurilor solide", "vidului perfect", "doar radiației solare", "numai curenților electrici"], "answer": 0, "exp": "Conducția este dominantă în solide, deși poate apărea și în lichide și gaze cu intensitate mai redusă.", "page": "8"}, {"cat": "Conducție termică", "q": "Transferul de căldură prin conducție apare când două particule sunt:", "options": ["în contact și au temperaturi diferite", "la aceeași temperatură și izolate perfect", "separate de vid fără radiație", "în mișcare orbitală"], "answer": 0, "exp": "Conducția necesită contact între particule/zone cu temperaturi diferite.", "page": "9"}, {"cat": "Conducție termică", "q": "Transferul prin conducție continuă până când:", "options": ["temperaturile se uniformizează", "umiditatea devine zero", "grosimea peretelui se dublează", "vântul exterior dispare"], "answer": 0, "exp": "Căldura se transferă până la echilibru termic.", "page": "9"}, {"cat": "Conducție termică", "q": "Conductivitatea termică λ se exprimă în:", "options": ["W/(m·K)", "W/K", "m²K/W", "kg/m³"], "answer": 0, "exp": "λ are unitatea W/(m·K), specifică proprietății materialului de a conduce căldura.", "page": "9"}, {"cat": "Conducție termică", "q": "Interpretarea numerică a lui λ este legată de fluxul printr-un perete cu grosimea de:", "options": ["1 m și diferență de temperatură de 1 K", "1 cm și presiune de 1 Pa", "10 m și umiditate 100%", "orice grosime, fără diferență de temperatură"], "answer": 0, "exp": "λ exprimă capacitatea de conducție pentru un strat de 1 m la diferență de 1 K.", "page": "9"}, {"cat": "Conducție termică", "q": "Pentru un strat omogen, rezistența termică R se calculează cu:", "options": ["R = d / λ", "R = λ / d", "R = A · λ", "R = Q / t"], "answer": 0, "exp": "Rezistența termică a unui strat crește cu grosimea și scade cu conductivitatea.", "page": "11"}, {"cat": "Conducție termică", "q": "Care factor crește, în general, conductivitatea termică a betonului conform notițelor?", "options": ["creșterea densității aparente", "scăderea totală a masei materialului la zero", "eliminarea oricărei umidități și porozități din calcul", "micșorarea temperaturii până la zero absolut"], "answer": 0, "exp": "Notițele indică faptul că λ crește cu densitatea aparentă a materialului.", "page": "9"}, {"cat": "Conducție termică", "q": "Cum influențează umiditatea conductivitatea termică a materialelor poroase?", "options": ["crește λ odată cu creșterea umidității", "o face întotdeauna zero", "nu are niciodată influență", "transformă λ în presiune"], "answer": 0, "exp": "Apa din pori conduce mai bine decât aerul, deci creșterea umidității mărește conductivitatea.", "page": "9"}, {"cat": "Conducție termică", "q": "Formula λT = λ0(1 + 0,015T) exprimă influența:", "options": ["temperaturii asupra conductivității termice", "vitezei vântului asupra presiunii", "ariei asupra masei", "umidității relative asupra densității"], "answer": 0, "exp": "Relația arată o corecție a conductivității în funcție de temperatură.", "page": "9"}, {"cat": "Convecție termică", "q": "Convecția termică implică transferul de căldură prin:", "options": ["mișcarea maselor de fluid", "contactul microscopic în solide fără mișcare de masă", "unde electromagnetice fără mediu material obligatoriu", "calculul direct al masei peretelui"], "answer": 0, "exp": "Convecția este asociată cu mișcarea aerului sau a altor fluide.", "page": "10, 13"}, {"cat": "Convecție termică", "q": "La elementele de anvelopă, schimbul convectiv are loc în principal:", "options": ["la cele două suprafețe ale elementului: interior și exterior", "doar în centrul geometric al materialului", "numai în fundație", "doar în vid"], "answer": 0, "exp": "Convecția se produce între suprafața elementului și aerul interior/exterior.", "page": "13"}, {"cat": "Convecție termică", "q": "Iarna, pe fața exterioară a unui perete vertical, aerul încălzit de suprafață tinde să se deplaseze:", "options": ["ascendent", "descendent obligatoriu", "orizontal fără variație", "nu se poate mișca"], "answer": 0, "exp": "Aerul încălzit devine mai ușor și pornește o mișcare verticală ascendentă.", "page": "13"}, {"cat": "Convecție termică", "q": "Pe fața interioară a unui perete vertical rece, aerul interior care cedează căldură suprafeței tinde să se deplaseze:", "options": ["descendent", "ascendent obligatoriu", "radial spre exterior", "fără niciun sens fizic"], "answer": 0, "exp": "Aerul răcit devine mai greu și are mișcare descendentă.", "page": "13"}, {"cat": "Convecție termică", "q": "Coeficientul de schimb superficial prin convecție hc se exprimă în:", "options": ["W/(m²·K)", "W/(m·K)", "m²K/W", "kJ/kg"], "answer": 0, "exp": "hc exprimă schimbul de căldură pe unitatea de suprafață și pe diferență de temperatură de 1 K.", "page": "10"}, {"cat": "Convecție termică", "q": "Interpretarea numerică a lui hc este cantitatea de căldură schimbată de:", "options": ["1 m² de suprafață cu mediul, pentru o diferență de temperatură de 1 K", "1 kg de material în vid absolut", "1 m de grosime, fără suprafață", "un volum de aer fără contact cu suprafața"], "answer": 0, "exp": "Coeficientul superficial se referă la schimbul pe 1 m² și la ΔT = 1 K.", "page": "10"}, {"cat": "Convecție termică", "q": "Valorile standard menționate pentru coeficientul convectiv sunt aproximativ:", "options": ["αci = 4 W/(m²K) la interior și αce = 20 W/(m²K) la exterior", "αci = 40 și αce = 4 W/(m²K)", "αci = 0 și αce = 0", "αci = 1 W/(mK) și αce = 1 W/(mK)"], "answer": 0, "exp": "Notițele indică 4 W/(m²K) la interior și 20 W/(m²K) la exterior.", "page": "10, 15"}, {"cat": "Convecție termică", "q": "Care factor mărește schimbul convectiv?", "options": ["creșterea vitezei de circulație a aerului", "eliminarea totală a diferenței de temperatură", "scăderea vitezei aerului la zero", "înlocuirea aerului cu vid perfect"], "answer": 0, "exp": "Viteza aerului intensifică transferul convectiv.", "page": "14"}, {"cat": "Convecție termică", "q": "Coeficientul de convecție depinde și de:", "options": ["unghiul de înclinare al suprafeței și sensul fluxului de căldură", "culoarea pixului din proiect", "numărul de pagini al memoriului tehnic", "doar masa totală a clădirii"], "answer": 0, "exp": "Notițele menționează înclinarea suprafeței și direcția fluxului termic printre factorii importanți.", "page": "14"}, {"cat": "Radiație termică și schimb superficial", "q": "Radiația termică reprezintă transferul de căldură:", "options": ["între suprafețele a două corpuri cu temperaturi diferite", "numai prin contact direct între particule solide", "doar prin curenți de aer", "exclusiv prin difuzia vaporilor"], "answer": 0, "exp": "Radiația se produce între suprafețe aflate la temperaturi diferite, fără a necesita contact material direct.", "page": "14"}, {"cat": "Radiație termică și schimb superficial", "q": "Constanta Stefan-Boltzmann notată în material are ordinul de mărime:", "options": ["5,67 · 10⁻⁸ W/(m²K⁴)", "5,67 · 10⁸ W/(m²K)", "0,34 W/(m³K)", "273,15 W/K"], "answer": 0, "exp": "În radiație apare constanta Stefan-Boltzmann, aproximativ 5,67·10⁻⁸ W/(m²K⁴).", "page": "14"}, {"cat": "Radiație termică și schimb superficial", "q": "Coeficientul superficial de radiație hr se exprimă în:", "options": ["W/(m²K)", "W/(mK)", "Pa", "kg/m³"], "answer": 0, "exp": "Ca și coeficientul convectiv superficial, hr se raportează la suprafață și la diferență de temperatură.", "page": "14–16"}, {"cat": "Radiație termică și schimb superficial", "q": "La suprafețele interioare și exterioare ale elementelor, transferul de căldură se consideră practic:", "options": ["simultan convectiv și radiant", "numai conductiv, fără aer", "numai prin presiune de vapori", "fără nicio pierdere termică"], "answer": 0, "exp": "Schimbul superficial real este complex, convectiv-radiant.", "page": "15–16"}, {"cat": "Radiație termică și schimb superficial", "q": "Pentru un perete, notițele dau exemplul hi = hci + hri ca:", "options": ["hi = 4 + 4 = 8 W/(m²K)", "hi = 20 + 4 = 24 W/(m²K)", "hi = 1/λ", "hi = A/R"], "answer": 0, "exp": "La interior, pentru perete, hci ≈ 4 și hri ≈ 4, deci hi ≈ 8 W/(m²K).", "page": "15"}, {"cat": "Radiație termică și schimb superficial", "q": "Pentru exterior, notițele dau exemplul he = hce + hre ca:", "options": ["he = 20 + 4 = 24 W/(m²K)", "he = 4 + 4 = 8 W/(m²K)", "he = d/λ", "he = c·m·Δθ"], "answer": 0, "exp": "La exterior, hce ≈ 20 și hre ≈ 4, deci he ≈ 24 W/(m²K).", "page": "15"}, {"cat": "Radiație termică și schimb superficial", "q": "Rezistențele superficiale se calculează cu:", "options": ["Rsi = 1/hi și Rse = 1/he", "Rsi = hi și Rse = he", "Rsi = λ/d și Rse = d/λ", "Rsi = Q/t"], "answer": 0, "exp": "Rezistența superficială este inversul coeficientului de schimb superficial.", "page": "15"}, {"cat": "Radiație termică și schimb superficial", "q": "Valorile standard din notițe pentru hi depind de poziția suprafeței. Pentru perete, tavan și pardoseală sunt date aproximativ:", "options": ["8, 10 și 6 W/(m²K)", "4, 20 și 24 W/(m²K)", "70, 117 și 15 kWh", "12, 15 și 18°C"], "answer": 0, "exp": "Sunt menționate valori hi: perete 8, tavan 10, pardoseală 6 W/(m²K).", "page": "15"}, {"cat": "Radiație termică și schimb superficial", "q": "Emisivitatea mai mare a unei suprafețe produce, în general:", "options": ["un schimb radiativ mai intens", "un flux radiativ nul", "o scădere obligatorie a temperaturii de rouă", "o dispariție a convecției"], "answer": 0, "exp": "Coeficientul radiativ crește cu emisivitatea suprafeței.", "page": "16"}, {"cat": "Radiație termică și schimb superficial", "q": "În notițe, suprafețele albe sunt asociate cu:", "options": ["emisivitate mai mică și schimb radiativ mai redus", "emisivitate infinită", "conductivitate zero", "presiune de saturație maximă"], "answer": 0, "exp": "Pentru suprafețe albe, schimbul radiativ este mai redus față de suprafețe cu emisivitate mai mare.", "page": "16"}, {"cat": "Rezistență, transmitanță și cuplaj termic", "q": "Rezistența termică totală unidirecțională pentru un element curent este:", "options": ["R0 = Rsi + R + Rse", "R0 = Rsi − Rse", "R0 = Φ/S", "R0 = c·m·Δθ"], "answer": 0, "exp": "Pentru un element simplu, rezistențele superficiale și cea a stratului se adună.", "page": "15"}, {"cat": "Rezistență, transmitanță și cuplaj termic", "q": "Pentru un element multistrat, rezistența totală se obține prin:", "options": ["adunarea rezistențelor straturilor și a rezistențelor superficiale", "înmulțirea tuturor conductivităților", "scăderea grosimilor", "ignorarea rezistențelor superficiale"], "answer": 0, "exp": "R0 = Rsi + ΣRstraturi + Rse, eventual cu corecții pentru punți termice.", "page": "11"}, {"cat": "Rezistență, transmitanță și cuplaj termic", "q": "Coeficientul de cuplaj termic L se exprimă în:", "options": ["W/K", "W/(m²K)", "m²K/W", "Pa"], "answer": 0, "exp": "L indică pierderea totală de putere termică pe diferență de temperatură și are unitatea W/K.", "page": "11"}, {"cat": "Rezistență, transmitanță și cuplaj termic", "q": "Formula coeficientului de cuplaj termic este:", "options": ["L = A / R", "L = R / A", "L = λ · d", "L = Q / c"], "answer": 0, "exp": "L este raportul dintre aria elementului și rezistența termică corectată/considerată.", "page": "11"}, {"cat": "Rezistență, transmitanță și cuplaj termic", "q": "Metoda complexă pentru transmitanța termică corectată include, pe lângă 1/R, termenii pentru:", "options": ["punți termice liniare și punctuale", "presiune atmosferică și umiditate absolută", "viteza luminii și albedo", "masa mobilierului și culoarea perdelelor"], "answer": 0, "exp": "Formula U' include Σψ·l/A pentru punți liniare și Σχ/A pentru punți punctuale.", "page": "11"}, {"cat": "Rezistență, transmitanță și cuplaj termic", "q": "Când încăperile au temperaturi diferite, coeficientul Li se corectează cu:", "options": ["τi, astfel încât apare Li·τi", "λi, astfel încât apare Li/λi", "φi, astfel încât apare Li−φi", "pv, astfel încât apare Li·pv"], "answer": 0, "exp": "Pentru temperaturi adiacente diferite se folosește coeficientul de corecție τ.", "page": "11"}, {"cat": "Rezistență, transmitanță și cuplaj termic", "q": "Coeficientul global de izolare/transfer termic G include termenul de transmisie și termenul de ventilare. În notițe apare forma:", "options": ["G = ΣLi·τi / V + 0,34·n", "G = λ / d + 273,15", "G = Q/t + S/R", "G = pv/ps · 100"], "answer": 0, "exp": "Termenul 0,34·n reprezintă contribuția schimbului de aer/ventilării în formula globală.", "page": "11"}, {"cat": "Căldură, flux și energie", "q": "Cantitatea de căldură Q se calculează cu:", "options": ["Q = c · m · Δθ", "Q = A / R", "Q = Φ / S", "Q = λ / d"], "answer": 0, "exp": "Q depinde de căldura specifică, masă și variația de temperatură.", "page": "11"}, {"cat": "Căldură, flux și energie", "q": "În formula Q = c·m·Δθ, c reprezintă:", "options": ["căldura specifică a materialului", "viteza aerului exterior", "presiunea vaporilor", "coeficientul de reducere"], "answer": 0, "exp": "c este căldura specifică, exprimată uzual în kJ/(kg·K).", "page": "11"}, {"cat": "Căldură, flux și energie", "q": "Masa unui element poate fi exprimată prin:", "options": ["m = ρ · V", "m = A / R", "m = q / Φ", "m = Δθ / τ"], "answer": 0, "exp": "Masa rezultă din densitate înmulțită cu volumul.", "page": "11, 18"}, {"cat": "Căldură, flux și energie", "q": "Fluxul de căldură Φ este definit ca:", "options": ["cantitatea de căldură care traversează un element în unitatea de timp", "temperatura de rouă a elementului", "masa de vapori pe metru cub", "rezistența superficială totală"], "answer": 0, "exp": "Φ = Q/t și are unitatea W = J/s.", "page": "12"}, {"cat": "Căldură, flux și energie", "q": "Relația dintre fluxul de căldură și coeficientul de cuplaj L este:", "options": ["Φ = L · Δθ", "Φ = L / Δθ", "Φ = Δθ / L", "Φ = c · m"], "answer": 0, "exp": "Dacă L este cunoscut, fluxul se obține prin înmulțirea cu diferența de temperatură.", "page": "12"}, {"cat": "Căldură, flux și energie", "q": "Densitatea de flux termic q se definește prin:", "options": ["q = Φ / S", "q = S / Φ", "q = Q · t", "q = Rsi + Rse"], "answer": 0, "exp": "q este fluxul de căldură raportat la suprafață, exprimat în W/m².", "page": "12"}, {"cat": "Căldură, flux și energie", "q": "Energia consumată într-un interval de timp se poate calcula cu:", "options": ["E = Φ · t", "E = Φ / t", "E = R / A", "E = λ · d"], "answer": 0, "exp": "Energia este puterea termică integrată în timp; în notițe apare E = Φ·t.", "page": "12"}, {"cat": "Căldură, flux și energie", "q": "Consumul specific anual de energie pentru încălzire se poate exprima prin:", "options": ["qinc = Qinc / Sutil", "qinc = Sutil / Qinc", "qinc = λ / d", "qinc = pv / ps"], "answer": 0, "exp": "Consumul specific se raportează la suprafața utilă.", "page": "12"}, {"cat": "Căldură, flux și energie", "q": "Conform notițelor, pentru clasa energetică A apare limita aproximativă:", "options": ["qinc < 70 kWh", "qinc < 117 kWh", "qinc < 15 kWh", "qinc > 500 kWh"], "answer": 0, "exp": "În material este notată limita pentru clasa A: qinc < 70 kWh, în contextul consumului specific.", "page": "12"}, {"cat": "Căldură, flux și energie", "q": "Conform notițelor, casa pasivă are consum specific aproximativ:", "options": ["qinc < 15 kWh", "qinc < 70 kWh", "qinc < 117 kWh", "qinc = 273,15 kWh"], "answer": 0, "exp": "Pentru casa pasivă este notată limita de aproximativ 15 kWh.", "page": "12"}, {"cat": "Ecuații diferențiale ale conducției", "q": "Deducerea ecuației diferențiale a conducției termice pornește de la:", "options": ["bilanțul energetic pe un paralelipiped elementar", "calculul albedo-ului unei suprafețe", "doar măsurarea vitezei vântului", "alegerea culorii fațadei"], "answer": 0, "exp": "Notițele construiesc ecuația prin echilibrul energetic al unui element diferențial dx·dy·dz.", "page": "17"}, {"cat": "Ecuații diferențiale ale conducției", "q": "În bilanțul energetic Q1 + Q2 = Q3 + Q4, Q1 reprezintă:", "options": ["cantitatea de căldură care intră prin fețele elementului", "căldura acumulată prin variația temperaturii", "cantitatea de căldură care iese", "presiunea vaporilor de apă"], "answer": 0, "exp": "Q1 este căldura intrată în volumul elementar.", "page": "17"}, {"cat": "Ecuații diferențiale ale conducției", "q": "În bilanțul energetic, Q2 reprezintă:", "options": ["căldura degajată de surse interne", "căldura ieșită prin cele trei fețe", "energia stocată prin variația temperaturii", "aria elementului"], "answer": 0, "exp": "Q2 este asociată cu sursele interne de căldură.", "page": "17"}, {"cat": "Ecuații diferențiale ale conducției", "q": "În bilanțul energetic, Q3 reprezintă:", "options": ["cantitatea de căldură care iese prin fețele elementului", "căldura produsă de surse interne", "energia stocată în masă", "coeficientul de convecție"], "answer": 0, "exp": "Q3 este suma fluxurilor care părăsesc volumul elementar.", "page": "17"}, {"cat": "Ecuații diferențiale ale conducției", "q": "În bilanțul energetic, Q4 reprezintă:", "options": ["căldura acumulată/consumată prin variația temperaturii elementului", "fluxul solar direct", "viteza aerului exterior", "coeficientul de reducere Π"], "answer": 0, "exp": "Q4 este termenul de acumulare termică, legat de modificarea temperaturii în timp.", "page": "17–18"}, {"cat": "Ecuații diferențiale ale conducției", "q": "Pentru fluxul pe direcția x, cantitatea de căldură intrată într-un timp dt se scrie în notițe sub forma:", "options": ["Qx = −dy·dz·λ·∂T/∂x·dt", "Qx = c·ρ·dx·dy·dz·dT", "Qx = pv/ps·100", "Qx = Rsi + R + Rse"], "answer": 0, "exp": "Formula rezultă din qx = −λ·∂T/∂x și aria feței dy·dz.", "page": "18"}, {"cat": "Ecuații diferențiale ale conducției", "q": "Termenul qv din ecuația de conducție reprezintă:", "options": ["căldura degajată de surse interne pe unitate de volum", "viteza aerului exterior", "umiditatea relativă interioară", "rezistența superficială exterioară"], "answer": 0, "exp": "qv este sursa volumică de căldură introdusă în bilanț.", "page": "18"}, {"cat": "Ecuații diferențiale ale conducției", "q": "Termenul de acumulare se scrie cu masa elementului și variația temperaturii ca:", "options": ["Q4 = c·m·dT = c·ρ·dx·dy·dz·dT", "Q4 = A/R", "Q4 = λ/d", "Q4 = pv/ps"], "answer": 0, "exp": "Energia acumulată depinde de căldura specifică, masă și variația temperaturii.", "page": "18"}, {"cat": "Ecuații diferențiale ale conducției", "q": "Ecuația pentru corpuri omogene în regim nestaționar, cu surse interne, are forma:", "options": ["∂²T/∂x² + ∂²T/∂y² + ∂²T/∂z² + qv/λ = (cρ/λ)·∂T/∂t", "R0 = Rsi + R + Rse", "φ = a/as · 100", "F = 9/5 C + 32"], "answer": 0, "exp": "Aceasta este forma ecuației diferențiale pentru conducție în corpuri omogene, regim termic nestaționar, cu sursă volumică.", "page": "18–20"}, {"cat": "Ecuații diferențiale ale conducției", "q": "Pentru corp omogen, regim nestaționar, fără surse interne, ecuația se reduce la forma de tip:", "options": ["∂²T/∂x² + ∂²T/∂y² + ∂²T/∂z² = (cρ/λ)·∂T/∂t", "∂²T/∂x² + ∂²T/∂y² + ∂²T/∂z² = 0 obligatoriu", "φ = pv/ps · 100", "L = A/R"], "answer": 0, "exp": "Fără surse interne qv, rămâne termenul de difuzie termică egal cu termenul nestaționar de acumulare.", "page": "20"}, {"cat": "Ecuații diferențiale ale conducției", "q": "În regim staționar pentru corpuri omogene, fără surse interne, ecuația devine:", "options": ["∂²T/∂x² + ∂²T/∂y² + ∂²T/∂z² = 0", "∂T/∂t ≠ 0 obligatoriu", "Q = c·m·Δθ", "pa = paer uscat + pv"], "answer": 0, "exp": "În regim staționar ∂T/∂t = 0, iar fără surse interne se obține ecuația Laplace.", "page": "20"}, {"cat": "Ecuații diferențiale ale conducției", "q": "Pentru un corp neomogen, conductivitatea λ se introduce:", "options": ["sub operatorul derivată parțială, de forma ∂/∂x(λ·∂T/∂x)", "doar ca o constantă în afara oricărei derivate", "numai în formula presiunii vaporilor", "doar în relația Fahrenheit"], "answer": 0, "exp": "La materiale neomogene λ poate varia spațial, deci apare în interiorul derivatelor parțiale.", "page": "19–20"}, {"cat": "Ecuații diferențiale ale conducției", "q": "La metoda cu rețea/noduri, în fiecare nod de calcul se scrie:", "options": ["o ecuație de echilibru termic", "o formulă de conversie Fahrenheit", "o ecuație de presiune atmosferică totală", "o relație de umiditate relativă exterioră"], "answer": 0, "exp": "Notițele arată că rețeaua de calcul se trasează prin noduri, iar în fiecare nod se scrie ecuația de echilibru.", "page": "19"}];
+
+    const els = {
+      totalQ: document.getElementById('totalQ'), scoreNow: document.getElementById('scoreNow'), streakNow: document.getElementById('streakNow'), percentNow: document.getElementById('percentNow'),
+      shuffleBtn: document.getElementById('shuffleBtn'), resetBtn: document.getElementById('resetBtn'), modeSelect: document.getElementById('modeSelect'), cats: document.getElementById('cats'),
+      quizView: document.getElementById('quizView'), finishView: document.getElementById('finishView'), counter: document.getElementById('counter'), progress: document.getElementById('progress'), pageTag: document.getElementById('pageTag'), catTag: document.getElementById('catTag'),
+      questionText: document.getElementById('questionText'), options: document.getElementById('options'), feedback: document.getElementById('feedback'), resultText: document.getElementById('resultText'), explanation: document.getElementById('explanation'),
+      skipBtn: document.getElementById('skipBtn'), nextBtn: document.getElementById('nextBtn'), scoreRing: document.getElementById('scoreRing'), finalPct: document.getElementById('finalPct'), finishTitle: document.getElementById('finishTitle'), finishText: document.getElementById('finishText'), reviewList: document.getElementById('reviewList'), reviewWrongBtn: document.getElementById('reviewWrongBtn'), restartAllBtn: document.getElementById('restartAllBtn')
+    };
+
+    let state = {
+      category: 'Toate',
+      order: [],
+      idx: 0,
+      score: 0,
+      streak: 0,
+      answered: false,
+      currentOptions: [],
+      wrong: [],
+      answeredCount: 0,
+      source: QUESTIONS
+    };
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function byCategory() {
+      if (state.category === 'Toate') return state.source;
+      return state.source.filter(q => q.cat === state.category);
+    }
+
+    function rebuildCategories() {
+      const cats = ['Toate', ...Array.from(new Set(QUESTIONS.map(q => q.cat)))];
+      els.cats.innerHTML = '';
+      cats.forEach(cat => {
+        const count = cat === 'Toate' ? QUESTIONS.length : QUESTIONS.filter(q => q.cat === cat).length;
+        const btn = document.createElement('button');
+        btn.className = 'chip' + (cat === state.category ? ' active' : '');
+        btn.textContent = `${cat} · ${count}`;
+        btn.addEventListener('click', () => {
+          state.category = cat;
+          state.source = els.modeSelect.value === 'wrong' && state.wrong.length ? state.wrong : QUESTIONS;
+          start(false);
+        });
+        els.cats.appendChild(btn);
+      });
+    }
+
+    function start(doShuffle = true) {
+      const pool = byCategory();
+      state.order = doShuffle ? shuffle(pool) : [...pool];
+      state.idx = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.answered = false;
+      state.answeredCount = 0;
+      state.wrong = els.modeSelect.value === 'wrong' ? state.wrong : [];
+      els.totalQ.textContent = state.order.length;
+      els.quizView.classList.remove('hidden');
+      els.finishView.classList.remove('show');
+      els.finishView.classList.add('hidden');
+      rebuildCategories();
+      if (!state.order.length) {
+        els.questionText.textContent = 'Nu există întrebări pentru această selecție.';
+        els.options.innerHTML = '';
+        return;
+      }
+      render();
+      updateStats();
+    }
+
+    function render() {
+      state.answered = false;
+      const q = state.order[state.idx];
+      const correctText = q.options[q.answer];
+      state.currentOptions = shuffle(q.options.map((text, i) => ({ text, correct: i === q.answer })));
+      els.counter.textContent = `Întrebarea ${state.idx + 1} / ${state.order.length}`;
+      els.pageTag.textContent = `pag. ${q.page}`;
+      els.catTag.textContent = q.cat;
+      els.questionText.textContent = q.q;
+      els.feedback.classList.remove('show');
+      els.resultText.textContent = '';
+      els.explanation.textContent = '';
+      els.options.innerHTML = '';
+      state.currentOptions.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerHTML = `<span class="key">${i + 1}</span><span></span>`;
+        btn.querySelector('span:last-child').textContent = opt.text;
+        btn.addEventListener('click', () => choose(i));
+        els.options.appendChild(btn);
+      });
+      updateStats();
+    }
+
+    function updateStats() {
+      els.scoreNow.textContent = state.score;
+      els.streakNow.textContent = state.streak;
+      const pct = state.order.length ? Math.round((state.idx) / state.order.length * 100) : 0;
+      els.percentNow.textContent = `${pct}%`;
+      els.progress.style.width = `${pct}%`;
+    }
+
+    function choose(i) {
+      if (state.answered || !state.order.length) return;
+      state.answered = true;
+      state.answeredCount++;
+      const q = state.order[state.idx];
+      const buttons = [...els.options.querySelectorAll('.option')];
+      const opt = state.currentOptions[i];
+      buttons.forEach((btn, idx) => {
+        btn.classList.add('disabled');
+        if (state.currentOptions[idx].correct) btn.classList.add('correct');
+      });
+      if (opt.correct) {
+        buttons[i].classList.add('correct');
+        state.score++;
+        state.streak++;
+        els.resultText.textContent = 'Corect. Exact asta trebuie reținut.';
+        els.resultText.className = 'result good';
+      } else {
+        buttons[i].classList.add('wrong');
+        state.streak = 0;
+        state.wrong.push(q);
+        const correct = q.options[q.answer];
+        els.resultText.textContent = `Greșit. Răspunsul corect este: ${correct}`;
+        els.resultText.className = 'result bad';
+      }
+      els.explanation.textContent = q.exp;
+      els.feedback.classList.add('show');
+      updateStats();
+    }
+
+    function next() {
+      if (!state.order.length) return;
+      if (!state.answered) {
+        state.wrong.push(state.order[state.idx]);
+      }
+      if (state.idx < state.order.length - 1) {
+        state.idx++;
+        render();
+      } else {
+        finish();
+      }
+    }
+
+    function finish() {
+      const pct = state.order.length ? Math.round((state.score / state.order.length) * 100) : 0;
+      els.progress.style.width = '100%';
+      els.percentNow.textContent = '100%';
+      els.quizView.classList.add('hidden');
+      els.finishView.classList.remove('hidden');
+      els.finishView.classList.add('show');
+      els.scoreRing.style.setProperty('--pct', `${pct}%`);
+      els.finalPct.textContent = `${pct}%`;
+      els.finishTitle.textContent = pct >= 90 ? 'Nivel de examen: foarte bine!' : pct >= 70 ? 'Bine, dar mai repetă greșelile.' : 'Încă merită o tură serioasă.';
+      els.finishText.textContent = `Ai răspuns corect la ${state.score} din ${state.order.length} întrebări. Greșeli/neparcurse: ${state.wrong.length}.`;
+      renderReview();
+    }
+
+    function renderReview() {
+      els.reviewList.innerHTML = '';
+      const uniqueWrong = Array.from(new Map(state.wrong.map(q => [q.q, q])).values());
+      if (!uniqueWrong.length) {
+        const ok = document.createElement('div');
+        ok.className = 'review-item';
+        ok.innerHTML = '<b>Nu ai greșeli de repetat.</b><span>Poți relua tot quizul pentru consolidare.</span>';
+        els.reviewList.appendChild(ok);
+        return;
+      }
+      uniqueWrong.slice(0, 18).forEach(q => {
+        const item = document.createElement('div');
+        item.className = 'review-item';
+        const b = document.createElement('b');
+        b.textContent = q.q;
+        const s = document.createElement('span');
+        s.textContent = `Corect: ${q.options[q.answer]} — ${q.exp}`;
+        item.appendChild(b); item.appendChild(s);
+        els.reviewList.appendChild(item);
+      });
+    }
+
+    els.nextBtn.addEventListener('click', next);
+    els.skipBtn.addEventListener('click', next);
+    els.shuffleBtn.addEventListener('click', () => { state.source = QUESTIONS; els.modeSelect.value = 'all'; start(true); });
+    els.resetBtn.addEventListener('click', () => { state.source = QUESTIONS; els.modeSelect.value = 'all'; start(false); });
+    els.restartAllBtn.addEventListener('click', () => { state.source = QUESTIONS; els.modeSelect.value = 'all'; state.category = 'Toate'; start(true); window.scrollTo({top:0, behavior:'smooth'}); });
+    els.reviewWrongBtn.addEventListener('click', () => {
+      const uniqueWrong = Array.from(new Map(state.wrong.map(q => [q.q, q])).values());
+      if (!uniqueWrong.length) return;
+      state.source = uniqueWrong;
+      els.modeSelect.value = 'wrong';
+      state.category = 'Toate';
+      start(true);
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+    els.modeSelect.addEventListener('change', () => {
+      if (els.modeSelect.value === 'wrong') {
+        const uniqueWrong = Array.from(new Map(state.wrong.map(q => [q.q, q])).values());
+        state.source = uniqueWrong.length ? uniqueWrong : QUESTIONS;
+      } else {
+        state.source = QUESTIONS;
+      }
+      state.category = 'Toate';
+      start(true);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (['1','2','3','4'].includes(e.key)) choose(Number(e.key) - 1);
+      if (e.key === 'Enter') next();
+    });
+
+    start(true);
+  </script>
+</body>
+</html>
